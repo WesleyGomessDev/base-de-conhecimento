@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Base de conhecimento</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --fundo: #0b111b; --card: #131c2a; --tinta: #e8edf5; --suave: #93a0b4; --linha: #223046;
+    --azul: #6ea3e6; --azul-claro: #1a2a42; --acento: #e0b455; --acento-claro: #2b2414; --pdf: #ff7b6e; --pdf-claro: #3a1a1a;
+    --sombra: 0 1px 2px rgba(0,0,0,.35), 0 8px 24px rgba(0,0,0,.28);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; color: var(--tinta);
+    font: 15px/1.5 "Inter", "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    background: radial-gradient(1100px 460px at 50% -140px, #16263f, transparent 70%) no-repeat, var(--fundo);
+  }
+  header { display: flex; flex-direction: column; align-items: center; gap: 22px; padding: 64px 24px 12px; text-align: center; }
+  .marca { display: flex; flex-direction: column; align-items: center; gap: 16px; }
+  .marca svg { width: 52px; height: 52px; padding: 12px; border-radius: 14px; background: #24487a; box-shadow: 0 6px 20px rgba(0,0,0,.45); }
+  header h1 { margin: 0; font-size: 34px; line-height: 1.15; font-weight: 700; letter-spacing: -.025em; }
+  header h1 + p { margin: 6px 0 0; color: var(--suave); font-size: 16px; }
+  .busca { position: relative; display: block; width: 100%; max-width: 640px; }
+  .busca svg { position: absolute; left: 20px; top: 50%; width: 20px; height: 20px; transform: translateY(-50%); color: var(--suave); pointer-events: none; }
+  .busca input {
+    width: 100%; height: 58px; padding: 0 22px 0 52px; font: inherit; font-size: 17px; color: var(--tinta);
+    background: var(--card); border: 1px solid var(--linha); border-radius: 16px; box-shadow: var(--sombra);
+    transition: border-color .15s, box-shadow .15s;
+  }
+  .busca input::placeholder { color: #6c7a8f; }
+  .busca input:focus { outline: 0; border-color: var(--azul); box-shadow: 0 0 0 4px rgba(110,163,230,.22), var(--sombra); }
+  header small { color: var(--suave); font-size: 13px; }
+
+  main { max-width: 960px; margin: 0 auto; padding: 28px 24px 72px; }
+  .trilha { margin: 0 0 6px; text-align: center; color: #5f6d82; font-size: 14px; }
+  .trilha button { border: 0; background: none; padding: 4px 8px; border-radius: 8px; font: inherit; color: var(--suave); cursor: pointer; }
+  .trilha button:hover { background: var(--azul-claro); color: var(--azul); }
+  .trilha button:last-child { color: var(--tinta); font-weight: 600; }
+  h2 { margin: 0 0 22px; text-align: center; font-size: 22px; font-weight: 650; letter-spacing: -.015em; }
+
+  .pastas { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; margin-bottom: 30px; }
+  .pastas button {
+    flex: 0 1 230px; display: grid; grid-template-columns: auto 1fr; column-gap: 14px; align-items: center;
+    padding: 16px 18px; font: inherit; color: inherit; text-align: left; cursor: pointer;
+    background: var(--card); border: 1px solid var(--linha); border-radius: 16px; box-shadow: var(--sombra);
+    transition: transform .15s, border-color .15s, box-shadow .15s;
+  }
+  .pastas button::before {
+    content: ""; grid-row: 1 / span 2; width: 44px; height: 44px; border-radius: 12px;
+    background: var(--acento-claro) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23e0b455' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 7.5A2.5 2.5 0 0 1 5.5 5h3.6l2.2 2.5h7.2A2.5 2.5 0 0 1 21 10v6.5a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 16.5z'/%3E%3C/svg%3E") center / 24px no-repeat;
+  }
+  .pastas button:hover { transform: translateY(-2px); border-color: #34486a; box-shadow: 0 2px 4px rgba(0,0,0,.4), 0 14px 32px rgba(0,0,0,.4); }
+  .pastas b { font-weight: 600; font-size: 16px; overflow-wrap: anywhere; }
+  .pastas span { color: var(--suave); font-size: 13px; }
+  .pastas button:focus-visible, .trilha button:focus-visible, .arquivos a:focus-visible { outline: 3px solid rgba(110,163,230,.55); outline-offset: 2px; }
+
+  .arquivos { list-style: none; margin: 0; padding: 0; background: var(--card); border: 1px solid var(--linha); border-radius: 16px; box-shadow: var(--sombra); overflow: hidden; }
+  .arquivos li + li { border-top: 1px solid var(--linha); }
+  .arquivos a { display: grid; grid-template-columns: auto 1fr auto; gap: 16px; align-items: center; padding: 14px 20px; color: inherit; text-decoration: none; transition: background .12s; }
+  .arquivos a:hover { background: #182335; }
+  .arquivos li.alvo a { background: var(--azul-claro); box-shadow: inset 3px 0 0 var(--azul); }
+  .selo { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 10px; background: var(--pdf-claro); color: var(--pdf); font-size: 11px; font-weight: 700; letter-spacing: .04em; }
+  .arquivos b { font-weight: 600; overflow-wrap: anywhere; }
+  .arquivos .onde { display: block; color: var(--suave); font-size: 13px; }
+  .arquivos .meta { color: var(--suave); font-size: 13px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .vazio { color: var(--suave); padding: 32px 0; text-align: center; }
+  @media (max-width: 640px) {
+    header { padding-top: 40px; } header h1 { font-size: 26px; } main { padding: 22px 16px 48px; }
+    .pastas button { flex-basis: 100%; } .arquivos a { grid-template-columns: auto 1fr; } .arquivos .meta { grid-column: 2; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="marca">
+    <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 6.5C10.3 5.2 8 4.6 4.5 4.6v13.2c3.5 0 5.8.6 7.5 1.9 1.7-1.3 4-1.9 7.5-1.9V4.6c-3.5 0-5.8.6-7.5 1.9z"/><path d="M12 6.5v13.2"/>
+    </svg>
+    <div>
+      <h1>Base de conhecimento</h1>
+      <p>Manuais e documentos em PDF, organizados por pasta</p>
+    </div>
+  </div>
+  <label class="busca">
+    <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>
+    <input id="busca" type="search" placeholder="Buscar por nome de arquivo ou pasta…" aria-label="Buscar">
+  </label>
+  <small id="resumo"></small>
+</header>
+<main id="conteudo"></main>
+
+<!-- DADOS: este bloco é reescrito por "python kb.py sync". Não edite à mão. -->
+<script id="kb-data" type="application/json">
+{
+ "generated": "2026-12-23T03:43:22+00:00",
+ "base": "",
+ "items": []
+}
+</script>
+
+<script>
+(function () {
+  var dados = JSON.parse(document.getElementById('kb-data').textContent);
+  var itens = dados.items || [];
+  var pastaAtual = '';
+  var alvo = (location.hash.match(/doc=([\w-]+)/) || [])[1];
+
+  // Monta a árvore de pastas a partir dos caminhos ("FL3400/Manuais/x.pdf").
+  var pastas = { '': { nome: 'Todas as pastas', caminho: '', filhas: [], arquivos: [], total: 0 } };
+  function pasta(caminho) {
+    if (pastas[caminho]) return pastas[caminho];
+    var corte = caminho.lastIndexOf('/');
+    var nova = { nome: caminho.slice(corte + 1), caminho: caminho, filhas: [], arquivos: [], total: 0 };
+    pastas[caminho] = nova;
+    pasta(corte < 0 ? '' : caminho.slice(0, corte)).filhas.push(nova);
+    return nova;
+  }
+  itens.forEach(function (item) {
+    var corte = item.path.lastIndexOf('/');
+    item.pasta = corte < 0 ? '' : item.path.slice(0, corte);
+    pasta(item.pasta).arquivos.push(item);
+    var p = item.pasta;
+    while (true) {
+      pastas[p].total++;
+      if (!p) break;
+      var c = p.lastIndexOf('/');
+      p = c < 0 ? '' : p.slice(0, c);
+    }
+    if (item.id === alvo) pastaAtual = item.pasta;
+  });
+
+  function el(tag, attrs) {
+    var no = document.createElement(tag);
+    for (var k in attrs || {}) {
+      if (k === 'texto') no.textContent = attrs[k];
+      else if (k === 'clique') no.addEventListener('click', attrs[k]);
+      else no.setAttribute(k, attrs[k]);
+    }
+    for (var i = 2; i < arguments.length; i++) if (arguments[i]) no.appendChild(arguments[i]);
+    return no;
+  }
+  function simples(s) { return s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
+  function tamanho(b) { return b > 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB'; }
+  function data(seg) { return new Date(seg * 1000).toLocaleDateString('pt-BR'); }
+  function plural(n) { return n + (n === 1 ? ' arquivo' : ' arquivos'); }
+  function abrir(caminho) { pastaAtual = caminho; document.getElementById('busca').value = ''; desenhar(); }
+
+  function linhaArquivo(item, mostrarPasta) {
+    var nome = el('span', {}, el('b', { texto: item.name }));
+    if (mostrarPasta && item.pasta) nome.appendChild(el('span', { 'class': 'onde', texto: item.pasta.replace(/\//g, ' › ') }));
+    return el('li', item.id === alvo ? { 'class': 'alvo' } : {},
+      el('a', { href: item.href, target: '_blank', rel: 'noopener' },
+        el('span', { 'class': 'selo', texto: 'PDF' }), nome,
+        el('span', { 'class': 'meta', texto: tamanho(item.size) + ' · ' + data(item.mtime) })));
+  }
+
+  function desenhar() {
+    var conteudo = document.getElementById('conteudo');
+    conteudo.textContent = '';
+
+    var termo = simples(document.getElementById('busca').value.trim());
+    if (termo) {
+      var achados = itens.filter(function (i) { return simples(i.path).indexOf(termo) >= 0; });
+      conteudo.appendChild(el('h2', { texto: 'Resultados da busca (' + achados.length + ')' }));
+      if (!achados.length) return conteudo.appendChild(el('p', { 'class': 'vazio', texto: 'Nenhum PDF encontrado.' }));
+      var ul = el('ul', { 'class': 'arquivos' });
+      achados.forEach(function (i) { ul.appendChild(linhaArquivo(i, true)); });
+      return conteudo.appendChild(ul);
+    }
+
+    var atual = pastas[pastaAtual] || pastas[''];
+    var trilha = el('p', { 'class': 'trilha' }, el('button', { type: 'button', texto: 'Início', clique: function () { abrir(''); } }));
+    var acumulado = '';
+    (atual.caminho ? atual.caminho.split('/') : []).forEach(function (parte) {
+      acumulado = acumulado ? acumulado + '/' + parte : parte;
+      var destino = acumulado;
+      trilha.appendChild(document.createTextNode(' › '));
+      trilha.appendChild(el('button', { type: 'button', texto: parte, clique: function () { abrir(destino); } }));
+    });
+    conteudo.appendChild(trilha);
+    conteudo.appendChild(el('h2', { texto: atual.nome }));
+
+    if (atual.filhas.length) {
+      var grade = el('div', { 'class': 'pastas' });
+      atual.filhas.sort(function (a, b) { return a.nome.localeCompare(b.nome, 'pt-BR', { numeric: true }); });
+      atual.filhas.forEach(function (p) {
+        grade.appendChild(el('button', { type: 'button', clique: function () { abrir(p.caminho); } },
+          el('b', { texto: p.nome }), el('span', { texto: plural(p.total) })));
+      });
+      conteudo.appendChild(grade);
+    }
+    if (atual.arquivos.length) {
+      var lista = el('ul', { 'class': 'arquivos' });
+      atual.arquivos.forEach(function (i) { lista.appendChild(linhaArquivo(i, false)); });
+      conteudo.appendChild(lista);
+    } else if (!atual.filhas.length) {
+      conteudo.appendChild(el('p', { 'class': 'vazio', texto: 'Nenhum PDF registrado. Rode "python kb.py sync".' }));
+    }
+  }
+
+  document.getElementById('busca').addEventListener('input', desenhar);
+  document.getElementById('resumo').textContent = plural(itens.length) +
+    (dados.generated ? ' · atualizado em ' + new Date(dados.generated).toLocaleString('pt-BR') : '');
+  desenhar();
+})();
+</script>
+</body>
+</html>

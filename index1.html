@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Base de conhecimento</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --fundo: #0b111b; --card: #131c2a; --tinta: #e8edf5; --suave: #93a0b4; --linha: #223046;
+    --azul: #6ea3e6; --azul-claro: #1a2a42; --acento: #e0b455; --acento-claro: #2b2414; --pdf: #ff7b6e; --pdf-claro: #3a1a1a;
+    --sombra: 0 1px 2px rgba(0,0,0,.35), 0 8px 24px rgba(0,0,0,.28);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; color: var(--tinta);
+    font: 15px/1.5 "Inter", "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    background: radial-gradient(1100px 460px at 50% -140px, #16263f, transparent 70%) no-repeat, var(--fundo);
+  }
+  header { display: flex; flex-direction: column; align-items: center; gap: 22px; padding: 64px 24px 12px; text-align: center; }
+  .marca { display: flex; flex-direction: column; align-items: center; gap: 16px; }
+  .marca svg { width: 52px; height: 52px; padding: 12px; border-radius: 14px; background: #24487a; box-shadow: 0 6px 20px rgba(0,0,0,.45); }
+  header h1 { margin: 0; font-size: 34px; line-height: 1.15; font-weight: 700; letter-spacing: -.025em; }
+  header h1 + p { margin: 6px 0 0; color: var(--suave); font-size: 16px; }
+  .busca { position: relative; display: block; width: 100%; max-width: 640px; }
+  .busca svg { position: absolute; left: 20px; top: 50%; width: 20px; height: 20px; transform: translateY(-50%); color: var(--suave); pointer-events: none; }
+  .busca input {
+    width: 100%; height: 58px; padding: 0 22px 0 52px; font: inherit; font-size: 17px; color: var(--tinta);
+    background: var(--card); border: 1px solid var(--linha); border-radius: 16px; box-shadow: var(--sombra);
+    transition: border-color .15s, box-shadow .15s;
+  }
+  .busca input::placeholder { color: #6c7a8f; }
+  .busca input:focus { outline: 0; border-color: var(--azul); box-shadow: 0 0 0 4px rgba(110,163,230,.22), var(--sombra); }
+  header small { color: var(--suave); font-size: 13px; }
+
+  main { max-width: 960px; margin: 0 auto; padding: 28px 24px 72px; }
+  .trilha { margin: 0 0 6px; text-align: center; color: #5f6d82; font-size: 14px; }
+  .trilha button { border: 0; background: none; padding: 4px 8px; border-radius: 8px; font: inherit; color: var(--suave); cursor: pointer; }
+  .trilha button:hover { background: var(--azul-claro); color: var(--azul); }
+  .trilha button:last-child { color: var(--tinta); font-weight: 600; }
+  h2 { margin: 0 0 22px; text-align: center; font-size: 22px; font-weight: 650; letter-spacing: -.015em; }
+
+  .pastas { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; margin-bottom: 30px; }
+  .pastas button {
+    flex: 0 1 230px; display: grid; grid-template-columns: auto 1fr; column-gap: 14px; align-items: center;
+    padding: 16px 18px; font: inherit; color: inherit; text-align: left; cursor: pointer;
+    background: var(--card); border: 1px solid var(--linha); border-radius: 16px; box-shadow: var(--sombra);
+    transition: transform .15s, border-color .15s, box-shadow .15s;
+  }
+  .pastas button::before {
+    content: ""; grid-row: 1 / span 2; width: 44px; height: 44px; border-radius: 12px;
+    background: var(--acento-claro) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23e0b455' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 7.5A2.5 2.5 0 0 1 5.5 5h3.6l2.2 2.5h7.2A2.5 2.5 0 0 1 21 10v6.5a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 16.5z'/%3E%3C/svg%3E") center / 24px no-repeat;
+  }
+  .pastas button:hover { transform: translateY(-2px); border-color: #34486a; box-shadow: 0 2px 4px rgba(0,0,0,.4), 0 14px 32px rgba(0,0,0,.4); }
+  .pastas b { font-weight: 600; font-size: 16px; overflow-wrap: anywhere; }
+  .pastas span { color: var(--suave); font-size: 13px; }
+  .pastas button:focus-visible, .trilha button:focus-visible, .arquivos a:focus-visible { outline: 3px solid rgba(110,163,230,.55); outline-offset: 2px; }
+
+  .arquivos { list-style: none; margin: 0; padding: 0; background: var(--card); border: 1px solid var(--linha); border-radius: 16px; box-shadow: var(--sombra); overflow: hidden; }
+  .arquivos li + li { border-top: 1px solid var(--linha); }
+  .arquivos a { display: grid; grid-template-columns: auto 1fr auto; gap: 16px; align-items: center; padding: 14px 20px; color: inherit; text-decoration: none; transition: background .12s; }
+  .arquivos a:hover { background: #182335; }
+  .arquivos li.alvo a { background: var(--azul-claro); box-shadow: inset 3px 0 0 var(--azul); }
+  .selo { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 10px; background: var(--pdf-claro); color: var(--pdf); font-size: 11px; font-weight: 700; letter-spacing: .04em; }
+  .arquivos b { font-weight: 600; overflow-wrap: anywhere; }
+  .arquivos .onde { display: block; color: var(--suave); font-size: 13px; }
+  .arquivos .meta { color: var(--suave); font-size: 13px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .abas { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; }
+  .abas button, .limpar { padding: 7px 16px; font: inherit; font-size: 14px; color: var(--suave); background: none; border: 1px solid var(--linha); border-radius: 999px; cursor: pointer; }
+  .abas button[aria-pressed="true"] { color: var(--tinta); background: var(--azul-claro); border-color: var(--azul); }
+  .limpar { display: block; margin: 16px auto 0; }
+  .arquivos li { display: flex; align-items: center; }
+  .arquivos a { flex: 1; min-width: 0; }
+  .estrela { flex: none; width: 44px; height: 44px; margin: 0 10px; font-size: 22px; line-height: 1; color: var(--suave); background: none; border: 0; border-radius: 10px; cursor: pointer; }
+  .estrela:hover { background: var(--azul-claro); }
+  .estrela[aria-pressed="true"] { color: var(--acento); }
+  .abas button:focus-visible, .limpar:focus-visible, .estrela:focus-visible { outline: 3px solid rgba(110,163,230,.55); outline-offset: 2px; }
+  .escopo { display: flex; justify-content: center; gap: 8px; align-items: center; margin: 0 0 18px; color: var(--suave); font-size: 14px; cursor: pointer; }
+  .escopo[hidden] { display: none; }
+  .arquivos mark { color: inherit; background: rgba(224,180,85,.32); border-radius: 3px; }
+  .comandos button { display: flex; flex-wrap: wrap; gap: 4px 16px; width: 100%; padding: 14px 20px; font: inherit; color: inherit; text-align: left; background: none; border: 0; cursor: pointer; }
+  .comandos button b { min-width: 110px; color: var(--azul); }
+  .comandos button:hover, .comandos button.marcado { background: var(--azul-claro); }
+  .comandos button:focus-visible { outline: 3px solid rgba(110,163,230,.55); outline-offset: -3px; }
+  .vazio { color: var(--suave); padding: 32px 0; text-align: center; }
+  @media (max-width: 640px) {
+    header { padding-top: 40px; } header h1 { font-size: 26px; } main { padding: 22px 16px 48px; }
+    .pastas button { flex-basis: 100%; } .arquivos a { grid-template-columns: auto 1fr; } .arquivos .meta { grid-column: 2; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="marca">
+    <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 6.5C10.3 5.2 8 4.6 4.5 4.6v13.2c3.5 0 5.8.6 7.5 1.9 1.7-1.3 4-1.9 7.5-1.9V4.6c-3.5 0-5.8.6-7.5 1.9z"/><path d="M12 6.5v13.2"/>
+    </svg>
+    <div>
+      <h1>Base de conhecimento</h1>
+      <p>Manuais e documentos em PDF, organizados por pasta</p>
+    </div>
+  </div>
+  <label class="busca">
+    <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>
+    <input id="busca" type="search" placeholder="Buscar arquivo ou pasta (digite / para comandos)" aria-label="Buscar">
+  </label>
+  <nav class="abas" aria-label="Visualização">
+    <button type="button" data-aba="pastas">Pastas</button>
+    <button type="button" data-aba="favoritos">Favoritos</button>
+    <button type="button" data-aba="recentes">Recentes</button>
+  </nav>
+  <small id="resumo"></small>
+</header>
+<main>
+  <label class="escopo" id="escopo" hidden><input type="checkbox" id="so-pasta"> <span id="escopo-texto"></span></label>
+  <div id="conteudo"></div>
+</main>
+
+<!-- DADOS: este bloco é reescrito por "python kb.py sync". Não edite à mão. -->
+<script id="kb-data" type="application/json">
+{
+ "generated": "2026-12-24T03:08:47+00:00",
+ "base": "",
+ "items": [
+  {
+   "id": "d0d8e12c",
+   "path": "base de conhecimento/Artes/Artes_1.pdf",
+   "href": "base%20de%20conhecimento/Artes/Artes_1.pdf",
+   "name": "Artes_1",
+   "size": 451,
+   "mtime": 1797996174,
+   "hash": "ea58e56af5ed0f9edc5dcd6c7ba3f2cc71b27ee5a9c686ed8a382329ec28f303"
+  },
+  {
+   "id": "28608dfa",
+   "path": "base de conhecimento/Artes/Artes_2.pdf",
+   "href": "base%20de%20conhecimento/Artes/Artes_2.pdf",
+   "name": "Artes_2",
+   "size": 451,
+   "mtime": 1797996174,
+   "hash": "dbad1cc9ba918f40e3f6d8a5fd1e3be730494e73c5b567542cf3be936af0bf77"
+  },
+  {
+   "id": "6ae5aed0",
+   "path": "base de conhecimento/Artes/Artes_3.pdf",
+   "href": "base%20de%20conhecimento/Artes/Artes_3.pdf",
+   "name": "Artes_3",
+   "size": 451,
+   "mtime": 1797996174,
+   "hash": "9446571aaba87a36d8f4fd06cae9c84dfca7bab46e53e87070dc86e610d5b855"
+  },
+  {
+   "id": "d3fa6a4f",
+   "path": "base de conhecimento/Artes/Artes_4.pdf",
+   "href": "base%20de%20conhecimento/Artes/Artes_4.pdf",
+   "name": "Artes_4",
+   "size": 451,
+   "mtime": 1797996174,
+   "hash": "56dadb73379878f8fb1bd1f56681966c20ddcbec6f7b9acff72057f107e979a6"
+  },
+  {
+   "id": "fe4a572b",
+   "path": "base de conhecimento/Artes/Artes_5.pdf",
+   "href": "base%20de%20conhecimento/Artes/Artes_5.pdf",
+   "name": "Artes_5",
+   "size": 451,
+   "mtime": 1797996174,
+   "hash": "2c6cb265b14d1a890bb943669283f52dd51e15797fed92636d561b94627cb6ed"
+  },
+  {
+   "id": "3204627c",
+   "path": "base de conhecimento/Esportes/Esportes_1.pdf",
+   "href": "base%20de%20conhecimento/Esportes/Esportes_1.pdf",
+   "name": "Esportes_1",
+   "size": 451,
+   "mtime": 1797996174,
+   "hash": "ea58e56af5ed0f9edc5dcd6c7ba3f2cc71b27ee5a9c686ed8a382329ec28f303"
+  },
+  {
+   "id": "b9693d79",
+   "path": "base de conhecimento/Esportes/Esportes_2.pdf",
+   "href": "base%20de%20conhecimento/Esportes/Esportes_2.pdf",
+   "name": "Esportes_2",
+   "size": 451,
+   "mtime": 1797996174,
+   "hash": "dbad1cc9ba918f40e3f6d8a5fd1e3be730494e73c5b567542cf3be936af0bf77"
+  },
+  {
+   "id": "0a203b6a",
+   "path": "base de conhecimento/Esportes/Esportes_3.pdf",
+   "href": "base%20de%20conhecimento/Esportes/Esportes_3.pdf",
+   "name": "Esportes_3",
+   "size": 451,
+   "mtime": 1797996174,
+   "hash": "9446571aaba87a36d8f4fd06cae9c84dfca7bab46e53e87070dc86e610d5b855"
+  },
+  {
+   "id": "3b9eb7cd",
+   "path": "base de conhecimento/Esportes/Esportes_4.pdf",
+   "href": "base%20de%20conhecimento/Esportes/Esportes_4.pdf",
+   "name": "Esportes_4",
+   "size": 451,
+   "mtime": 1797996174,
+   "hash": "56dadb73379878f8fb1bd1f56681966c20ddcbec6f7b9acff72057f107e979a6"
+  },
+  {
+   "id": "0ec7291b",
+   "path": "base de conhecimento/Esportes/Esportes_5.pdf",
+   "href": "base%20de%20conhecimento/Esportes/Esportes_5.pdf",
+   "name": "Esportes_5",
+   "size": 451,
+   "mtime": 1797996174,
+   "hash": "2c6cb265b14d1a890bb943669283f52dd51e15797fed92636d561b94627cb6ed"
+  },
+  {
+   "id": "0ed7ef66",
+   "path": "base de conhecimento/Filosofia/Filosofia_1.pdf",
+   "href": "base%20de%20conhecimento/Filosofia/Filosofia_1.pdf",
+   "name": "Filosofia_1",
+   "size": 451,
+   "mtime": 1797996174,
+   "hash": "ea58e56af5ed0f9edc5dcd6c7ba3f2cc71b27ee5a9c686ed8a382329ec28f303"
+  },
+  {
+   "id": "0c005c62",
+   "path": "base de conhecimento/Filosofia/Filosofia_2.pdf",
+   "href": "base%20de%20conhecimento/Filosofia/Filosofia_2.pdf",
+   "name": "Filosofia_2",
+   "size": 451,
+   "mtime": 1797996174,
+   "hash": "dbad1cc9ba918f40e3f6d8a5fd1e3be730494e73c5b567542cf3be936af0bf77"
+  },
+  {
+   "id": "97f5b83c",
+   "path": "base de conhecimento/Filosofia/Filosofia_3.pdf",
+   "href": "base%20de%20conhecimento/Filosofia/Filosofia_3.pdf",
+   "name": "Filosofia_3",
+   "size": 451,
+   "mtime": 1797996174,
+   "hash": "9446571aaba87a36d8f4fd06cae9c84dfca7bab46e53e87070dc86e610d5b855"
+  },
+  {
+   "id": "b5acc7d3",
+   "path": "base de conhecimento/Filosofia/Filosofia_4.pdf",
+   "href": "base%20de%20conhecimento/Filosofia/Filosofia_4.pdf",
+   "name": "Filosofia_4",
+   "size": 451,
+   "mtime": 1797996174,
+   "hash": "56dadb73379878f8fb1bd1f56681966c20ddcbec6f7b9acff72057f107e979a6"
+  },
+  {
+   "id": "82b54a93",
+   "path": "base de conhecimento/Filosofia/Filosofia_5.pdf",
+   "href": "base%20de%20conhecimento/Filosofia/Filosofia_5.pdf",
+   "name": "Filosofia_5",
+   "size": 451,
+   "mtime": 1797996174,
+   "hash": "2c6cb265b14d1a890bb943669283f52dd51e15797fed92636d561b94627cb6ed"
+  },
+  {
+   "id": "d60f3234",
+   "path": "base de conhecimento/Geografia/Geografia_1.pdf",
+   "href": "base%20de%20conhecimento/Geografia/Geografia_1.pdf",
+   "name": "Geografia_1",
+   "size": 451,
+   "mtime": 1797996174,
+   "hash": "ea58e56af5ed0f9edc5dcd6c7ba3f2cc71b27ee5a9c686ed8a382329ec28f303"
+  },
+  {
+   "id": "c6b91123",
+   "path": "base de conhecimento/Geografia/Geografia_2.pdf",
+   "href": "base%20de%20conhecimento/Geografia/Geografia_2.pdf",
+   "name": "Geografia_2",
+   "size": 451,
+   "mtime": 1797996174,
+   "hash": "dbad1cc9ba918f40e3f6d8a5fd1e3be730494e73c5b567542cf3be936af0bf77"
+  },
+  {
+   "id": "b96bdc62",
+   "path": "base de conhecimento/Geografia/Geografia_3.pdf",
+   "href": "base%20de%20conhecimento/Geografia/Geografia_3.pdf",
+   "name": "Geografia_3",
+   "size": 451,
+   "mtime": 1797996174,
+   "hash": "9446571aaba87a36d8f4fd06cae9c84dfca7bab46e53e87070dc86e610d5b855"
+  },
+  {
+   "id": "83286775",
+   "path": "base de conhecimento/Geografia/Geografia_4.pdf",
+   "href": "base%20de%20conhecimento/Geografia/Geografia_4.pdf",
+   "name": "Geografia_4",
+   "size": 451,
+   "mtime": 1797996174,
+   "hash": "56dadb73379878f8fb1bd1f56681966c20ddcbec6f7b9acff72057f107e979a6"
+  },
+  {
+   "id": "f918077b",
+   "path": "base de conhecimento/Geografia/Geografia_5.pdf",
+   "href": "base%20de%20conhecimento/Geografia/Geografia_5.pdf",
+   "name": "Geografia_5",
+   "size": 451,
+   "mtime": 1797996174,
+   "hash": "2c6cb265b14d1a890bb943669283f52dd51e15797fed92636d561b94627cb6ed"
+  },
+  {
+   "id": "f6ad3d4f",
+   "path": "base de conhecimento/Historia/Historia_1.pdf",
+   "href": "base%20de%20conhecimento/Historia/Historia_1.pdf",
+   "name": "Historia_1",
+   "size": 451,
+   "mtime": 1797996174,
+   "hash": "ea58e56af5ed0f9edc5dcd6c7ba3f2cc71b27ee5a9c686ed8a382329ec28f303"
+  },
+  {
+   "id": "7736cd54",
+   "path": "base de conhecimento/Historia/Historia_2.pdf",
+   "href": "base%20de%20conhecimento/Historia/Historia_2.pdf",
+   "name": "Historia_2",
+   "size": 451,
+   "mtime": 1797996174,
+   "hash": "dbad1cc9ba918f40e3f6d8a5fd1e3be730494e73c5b567542cf3be936af0bf77"
+  },
+  {
+   "id": "c218ef0a",
+   "path": "base de conhecimento/Historia/Historia_3.pdf",
+   "href": "base%20de%20conhecimento/Historia/Historia_3.pdf",
+   "name": "Historia_3",
+   "size": 451,
+   "mtime": 1797996174,
+   "hash": "9446571aaba87a36d8f4fd06cae9c84dfca7bab46e53e87070dc86e610d5b855"
+  },
+  {
+   "id": "3a9c16ba",
+   "path": "base de conhecimento/Historia/Historia_4.pdf",
+   "href": "base%20de%20conhecimento/Historia/Historia_4.pdf",
+   "name": "Historia_4",
+   "size": 451,
+   "mtime": 1797996174,
+   "hash": "56dadb73379878f8fb1bd1f56681966c20ddcbec6f7b9acff72057f107e979a6"
+  },
+  {
+   "id": "24e916a9",
+   "path": "base de conhecimento/Historia/Historia_5.pdf",
+   "href": "base%20de%20conhecimento/Historia/Historia_5.pdf",
+   "name": "Historia_5",
+   "size": 451,
+   "mtime": 1797996174,
+   "hash": "2c6cb265b14d1a890bb943669283f52dd51e15797fed92636d561b94627cb6ed"
+  },
+  {
+   "id": "30633f06",
+   "path": "base de conhecimento/Literatura/Literatura_1.pdf",
+   "href": "base%20de%20conhecimento/Literatura/Literatura_1.pdf",
+   "name": "Literatura_1",
+   "size": 451,
+   "mtime": 1797996174,
+   "hash": "ea58e56af5ed0f9edc5dcd6c7ba3f2cc71b27ee5a9c686ed8a382329ec28f303"
+  },
+  {
+   "id": "55531026",
+   "path": "base de conhecimento/Literatura/Literatura_2.pdf",
+   "href": "base%20de%20conhecimento/Literatura/Literatura_2.pdf",
+   "name": "Literatura_2",
+   "size": 451,
+   "mtime": 1797996174,
+   "hash": "dbad1cc9ba918f40e3f6d8a5fd1e3be730494e73c5b567542cf3be936af0bf77"
+  },
+  {
+   "id": "828b4f72",
+   "path": "base de conhecimento/Literatura/Literatura_3.pdf",
+   "href": "base%20de%20conhecimento/Literatura/Literatura_3.pdf",
+   "name": "Literatura_3",
+   "size": 451,
+   "mtime": 1797996174,
+   "hash": "9446571aaba87a36d8f4fd06cae9c84dfca7bab46e53e87070dc86e610d5b855"
+  },
+  {
+   "id": "cb7a6576",
+   "path": "base de conhecimento/Literatura/Literatura_4.pdf",
+   "href": "base%20de%20conhecimento/Literatura/Literatura_4.pdf",
+   "name": "Literatura_4",
+   "size": 451,
+   "mtime": 1797996174,
+   "hash": "56dadb73379878f8fb1bd1f56681966c20ddcbec6f7b9acff72057f107e979a6"
+  },
+  {
+   "id": "0cea192e",
+   "path": "base de conhecimento/Literatura/Literatura_5.pdf",
+   "href": "base%20de%20conhecimento/Literatura/Literatura_5.pdf",
+   "name": "Literatura_5",
+   "size": 451,
+   "mtime": 1797996174,
+   "hash": "2c6cb265b14d1a890bb943669283f52dd51e15797fed92636d561b94627cb6ed"
+  },
+  {
+   "id": "9450d5de",
+   "path": "base de conhecimento/Matematica/Matematica_1.pdf",
+   "href": "base%20de%20conhecimento/Matematica/Matematica_1.pdf",
+   "name": "Matematica_1",
+   "size": 451,
+   "mtime": 1797996174,
+   "hash": "ea58e56af5ed0f9edc5dcd6c7ba3f2cc71b27ee5a9c686ed8a382329ec28f303"
+  },
+  {
+   "id": "80ec4b0a",
+   "path": "base de conhecimento/Matematica/Matematica_2.pdf",
+   "href": "base%20de%20conhecimento/Matematica/Matematica_2.pdf",
+   "name": "Matematica_2",
+   "size": 451,
+   "mtime": 1797996174,
+   "hash": "dbad1cc9ba918f40e3f6d8a5fd1e3be730494e73c5b567542cf3be936af0bf77"
+  },
+  {
+   "id": "b047751b",
+   "path": "base de conhecimento/Matematica/Matematica_3.pdf",
+   "href": "base%20de%20conhecimento/Matematica/Matematica_3.pdf",
+   "name": "Matematica_3",
+   "size": 451,
+   "mtime": 1797996174,
+   "hash": "9446571aaba87a36d8f4fd06cae9c84dfca7bab46e53e87070dc86e610d5b855"
+  },
+  {
+   "id": "e5c2b420",
+   "path": "base de conhecimento/Matematica/Matematica_4.pdf",
+   "href": "base%20de%20conhecimento/Matematica/Matematica_4.pdf",
+   "name": "Matematica_4",
+   "size": 451,
+   "mtime": 1797996174,
+   "hash": "56dadb73379878f8fb1bd1f56681966c20ddcbec6f7b9acff72057f107e979a6"
+  },
+  {
+   "id": "1232cdab",
+   "path": "base de conhecimento/Matematica/Matematica_5.pdf",
+   "href": "base%20de%20conhecimento/Matematica/Matematica_5.pdf",
+   "name": "Matematica_5",
+   "size": 451,
+   "mtime": 1797996174,
+   "hash": "2c6cb265b14d1a890bb943669283f52dd51e15797fed92636d561b94627cb6ed"
+  },
+  {
+   "id": "d44663d4",
+   "path": "base de conhecimento/Musica/Musica_1.pdf",
+   "href": "base%20de%20conhecimento/Musica/Musica_1.pdf",
+   "name": "Musica_1",
+   "size": 451,
+   "mtime": 1797996174,
+   "hash": "ea58e56af5ed0f9edc5dcd6c7ba3f2cc71b27ee5a9c686ed8a382329ec28f303"
+  },
+  {
+   "id": "4934840a",
+   "path": "base de conhecimento/Musica/Musica_2.pdf",
+   "href": "base%20de%20conhecimento/Musica/Musica_2.pdf",
+   "name": "Musica_2",
+   "size": 451,
+   "mtime": 1797996174,
+   "hash": "dbad1cc9ba918f40e3f6d8a5fd1e3be730494e73c5b567542cf3be936af0bf77"
+  },
+  {
+   "id": "b182583d",
+   "path": "base de conhecimento/Musica/Musica_3.pdf",
+   "href": "base%20de%20conhecimento/Musica/Musica_3.pdf",
+   "name": "Musica_3",
+   "size": 451,
+   "mtime": 1797996174,
+   "hash": "9446571aaba87a36d8f4fd06cae9c84dfca7bab46e53e87070dc86e610d5b855"
+  },
+  {
+   "id": "9a850334",
+   "path": "base de conhecimento/Musica/Musica_4.pdf",
+   "href": "base%20de%20conhecimento/Musica/Musica_4.pdf",
+   "name": "Musica_4",
+   "size": 451,
+   "mtime": 1797996174,
+   "hash": "56dadb73379878f8fb1bd1f56681966c20ddcbec6f7b9acff72057f107e979a6"
+  },
+  {
+   "id": "f6bc836a",
+   "path": "base de conhecimento/Musica/Musica_5.pdf",
+   "href": "base%20de%20conhecimento/Musica/Musica_5.pdf",
+   "name": "Musica_5",
+   "size": 451,
+   "mtime": 1797996174,
+   "hash": "2c6cb265b14d1a890bb943669283f52dd51e15797fed92636d561b94627cb6ed"
+  },
+  {
+   "id": "fb94dcfd",
+   "path": "base de conhecimento/Tecnologia/Tecnologia_1.pdf",
+   "href": "base%20de%20conhecimento/Tecnologia/Tecnologia_1.pdf",
+   "name": "Tecnologia_1",
+   "size": 451,
+   "mtime": 1797996174,
+   "hash": "ea58e56af5ed0f9edc5dcd6c7ba3f2cc71b27ee5a9c686ed8a382329ec28f303"
+  },
+  {
+   "id": "63ae28c2",
+   "path": "base de conhecimento/Tecnologia/Tecnologia_2.pdf",
+   "href": "base%20de%20conhecimento/Tecnologia/Tecnologia_2.pdf",
+   "name": "Tecnologia_2",
+   "size": 451,
+   "mtime": 1797996174,
+   "hash": "dbad1cc9ba918f40e3f6d8a5fd1e3be730494e73c5b567542cf3be936af0bf77"
+  },
+  {
+   "id": "0400e52d",
+   "path": "base de conhecimento/Tecnologia/Tecnologia_3.pdf",
+   "href": "base%20de%20conhecimento/Tecnologia/Tecnologia_3.pdf",
+   "name": "Tecnologia_3",
+   "size": 451,
+   "mtime": 1797996174,
+   "hash": "9446571aaba87a36d8f4fd06cae9c84dfca7bab46e53e87070dc86e610d5b855"
+  },
+  {
+   "id": "9ad53792",
+   "path": "base de conhecimento/Tecnologia/Tecnologia_4.pdf",
+   "href": "base%20de%20conhecimento/Tecnologia/Tecnologia_4.pdf",
+   "name": "Tecnologia_4",
+   "size": 451,
+   "mtime": 1797996174,
+   "hash": "56dadb73379878f8fb1bd1f56681966c20ddcbec6f7b9acff72057f107e979a6"
+  },
+  {
+   "id": "1d147bbf",
+   "path": "base de conhecimento/Tecnologia/Tecnologia_5.pdf",
+   "href": "base%20de%20conhecimento/Tecnologia/Tecnologia_5.pdf",
+   "name": "Tecnologia_5",
+   "size": 451,
+   "mtime": 1797996174,
+   "hash": "2c6cb265b14d1a890bb943669283f52dd51e15797fed92636d561b94627cb6ed"
+  }
+ ]
+}
+</script>
+
+<script>
+(function () {
+  var dados = JSON.parse(document.getElementById('kb-data').textContent);
+  var itens = dados.items || [];
+  var pastaAtual = '';
+  var alvo = (location.hash.match(/doc=([\w-]+)/) || [])[1];
+
+  // Monta a árvore de pastas a partir dos caminhos ("FL3400/Manuais/x.pdf").
+  var pastas = { '': { nome: 'Todas as pastas', caminho: '', filhas: [], arquivos: [], total: 0 } };
+  function pasta(caminho) {
+    if (pastas[caminho]) return pastas[caminho];
+    var corte = caminho.lastIndexOf('/');
+    var nova = { nome: caminho.slice(corte + 1), caminho: caminho, filhas: [], arquivos: [], total: 0 };
+    pastas[caminho] = nova;
+    pasta(corte < 0 ? '' : caminho.slice(0, corte)).filhas.push(nova);
+    return nova;
+  }
+  itens.forEach(function (item) {
+    var corte = item.path.lastIndexOf('/');
+    item.pasta = corte < 0 ? '' : item.path.slice(0, corte);
+    pasta(item.pasta).arquivos.push(item);
+    var p = item.pasta;
+    while (true) {
+      pastas[p].total++;
+      if (!p) break;
+      var c = p.lastIndexOf('/');
+      p = c < 0 ? '' : p.slice(0, c);
+    }
+    if (item.id === alvo) pastaAtual = item.pasta;
+  });
+
+  // Favoritos e recentes ficam salvos no navegador de cada pessoa, pelo id do PDF
+  // (o kb.py mantém o id quando o arquivo é movido ou renomeado).
+  var aba = 'pastas';
+  var MAX_RECENTES = 15;
+  var porId = {};
+  itens.forEach(function (i) { porId[i.id] = i; });
+  var chave = 'kb:' + location.pathname + ':';
+  function ler(nome) {
+    try {
+      var v = JSON.parse(localStorage.getItem(chave + nome));
+      return Array.isArray(v) ? v : [];
+    } catch (e) { return []; }
+  }
+  var favoritos = ler('favoritos'), recentes = ler('recentes');
+  function salvar(nome, valor) {
+    try { localStorage.setItem(chave + nome, JSON.stringify(valor)); } catch (e) { /* vale só até fechar a página */ }
+  }
+  function alternarFavorito(id) {
+    var i = favoritos.indexOf(id);
+    if (i < 0) favoritos.push(id); else favoritos.splice(i, 1);
+    salvar('favoritos', favoritos);
+    desenhar();
+    var botao = document.querySelector('[data-fav="' + id + '"]');
+    if (botao) botao.focus();
+  }
+  function registrarAbertura(id) {
+    recentes = recentes.filter(function (r) { return r.id !== id; });
+    recentes.unshift({ id: id, quando: Date.now() });
+    recentes = recentes.slice(0, MAX_RECENTES);
+    salvar('recentes', recentes);
+    if (aba === 'recentes') setTimeout(desenhar, 0);
+  }
+
+  function el(tag, attrs) {
+    var no = document.createElement(tag);
+    for (var k in attrs || {}) {
+      if (k === 'texto') no.textContent = attrs[k];
+      else if (k === 'clique') no.addEventListener('click', attrs[k]);
+      else no.setAttribute(k, attrs[k]);
+    }
+    for (var i = 2; i < arguments.length; i++) if (arguments[i]) no.appendChild(arguments[i]);
+    return no;
+  }
+  function simples(s) { return s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
+  // Normaliza o texto e guarda a posição original de cada letra, para o destaque.
+  function mapear(s) {
+    var texto = '', pos = [];
+    for (var i = 0; i < s.length; i++) {
+      var c = simples(s[i]).replace(/[_\-\/]/g, ' ');
+      for (var j = 0; j < c.length; j++) { texto += c[j]; pos.push(i); }
+    }
+    return { texto: texto, pos: pos };
+  }
+  function palavras(s) { return mapear(s).texto.split(/\s+/).filter(Boolean); }
+  function destacar(tag, attrs, texto, termos) {
+    var no = el(tag, attrs), m = mapear(texto), marcado = [];
+    termos.forEach(function (t) {
+      for (var i = m.texto.indexOf(t); i >= 0; i = m.texto.indexOf(t, i + 1)) {
+        for (var k = m.pos[i]; k <= m.pos[i + t.length - 1]; k++) marcado[k] = true;
+      }
+    });
+    for (var a = 0, b = 1; b <= texto.length; b++) {
+      if (b < texto.length && !marcado[b] === !marcado[a]) continue;
+      var trecho = texto.slice(a, b);
+      no.appendChild(marcado[a] ? el('mark', { texto: trecho }) : document.createTextNode(trecho));
+      a = b;
+    }
+    return no;
+  }
+  // 0: tudo no nome do arquivo; 1: parte no nome; 2: só no caminho das pastas.
+  function relevancia(item, termos) {
+    var nome = mapear(item.name).texto;
+    var n = termos.filter(function (t) { return nome.indexOf(t) >= 0; }).length;
+    return n === termos.length ? 0 : n ? 1 : 2;
+  }
+  function tamanho(b) { return b > 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB'; }
+  function data(seg) { return new Date(seg * 1000).toLocaleDateString('pt-BR'); }
+  function plural(n) { return n + (n === 1 ? ' arquivo' : ' arquivos'); }
+  function abrir(caminho) { aba = 'pastas'; pastaAtual = caminho; document.getElementById('busca').value = ''; desenhar(); }
+
+  function linhaArquivo(item, mostrarPasta, abertoEm, termos) {
+    termos = termos || [];
+    var nome = el('span', {}, destacar('b', {}, item.name, termos));
+    if (mostrarPasta && item.pasta) nome.appendChild(destacar('span', { 'class': 'onde' }, item.pasta.replace(/\//g, ' › '), termos));
+    var meta = abertoEm ? 'aberto em ' + new Date(abertoEm).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })
+      : tamanho(item.size) + ' · ' + data(item.mtime);
+    var link = el('a', { href: item.href, target: '_blank', rel: 'noopener' },
+      el('span', { 'class': 'selo', texto: 'PDF' }), nome,
+      el('span', { 'class': 'meta', texto: meta }));
+    link.addEventListener('click', function () { registrarAbertura(item.id); });
+    link.addEventListener('auxclick', function (e) { if (e.button === 1) registrarAbertura(item.id); });
+    var fav = favoritos.indexOf(item.id) >= 0;
+    var rotulo = (fav ? 'Remover dos favoritos: ' : 'Favoritar: ') + item.name;
+    var estrela = el('button', { type: 'button', 'class': 'estrela', 'data-fav': item.id, 'aria-pressed': String(fav),
+      'aria-label': rotulo, title: rotulo, texto: fav ? '★' : '☆', clique: function () { alternarFavorito(item.id); } });
+    return el('li', item.id === alvo ? { 'class': 'alvo' } : {}, link, estrela);
+  }
+
+  var COMANDOS = [
+    { nome: '/favoritos', descricao: 'Ver seus PDFs favoritos', executar: function () { irPara('favoritos'); } },
+    { nome: '/recentes', descricao: 'Ver os PDFs abertos recentemente', executar: function () { irPara('recentes'); } },
+    { nome: '/pastas', descricao: 'Voltar para a lista de todas as pastas', executar: function () { abrir(''); } },
+    { nome: '/limpar', descricao: 'Apagar a sua lista de recentes', executar: function () { recentes = []; salvar('recentes', recentes); irPara('recentes'); } }
+  ];
+  var escolhido = 0;
+  function irPara(nome) {
+    aba = nome;
+    document.getElementById('busca').value = '';
+    desenhar();
+  }
+  function mostrarComandos(conteudo, digitado) {
+    var opcoes = COMANDOS.filter(function (c) { return c.nome.indexOf(digitado) === 0; });
+    conteudo.appendChild(el('h2', { texto: 'Comandos' }));
+    if (!opcoes.length) return conteudo.appendChild(el('p', { 'class': 'vazio', texto: 'Comando não encontrado. Digite / para ver todos.' }));
+    escolhido = (escolhido + opcoes.length) % opcoes.length;
+    var ul = el('ul', { 'class': 'arquivos comandos' });
+    opcoes.forEach(function (c, n) {
+      ul.appendChild(el('li', {}, el('button', { type: 'button', 'class': n === escolhido ? 'marcado' : '', clique: c.executar },
+        el('b', { texto: c.nome }), el('span', { texto: c.descricao }))));
+    });
+    conteudo.appendChild(ul);
+    conteudo.appendChild(el('p', { 'class': 'vazio', texto: '↑ ↓ escolhem, Enter executa, Esc fecha.' }));
+  }
+
+  function desenhar() {
+    var conteudo = document.getElementById('conteudo');
+    conteudo.textContent = '';
+
+    var nFav = favoritos.filter(function (id) { return porId[id]; }).length;
+    document.querySelectorAll('[data-aba]').forEach(function (b) {
+      var nome = b.getAttribute('data-aba');
+      b.setAttribute('aria-pressed', String(nome === aba));
+      if (nome === 'favoritos') b.textContent = 'Favoritos (' + nFav + ')';
+    });
+
+    var digitado = document.getElementById('busca').value.trim().toLowerCase();
+    var termos = digitado.charAt(0) === '/' ? [] : palavras(digitado);
+    var escopo = document.getElementById('escopo');
+    var naPasta = aba === 'pastas' && pastaAtual !== '';
+    escopo.hidden = !(termos.length && naPasta);
+    if (naPasta) document.getElementById('escopo-texto').textContent = 'Buscar só em "' + pastas[pastaAtual].nome + '"';
+    if (digitado.charAt(0) === '/') return mostrarComandos(conteudo, digitado);
+    if (termos.length) {
+      var restrito = naPasta && document.getElementById('so-pasta').checked;
+      var achados = itens.filter(function (i) {
+        if (restrito && i.path.indexOf(pastaAtual + '/') !== 0) return false;
+        var texto = mapear(i.path.replace(/\.pdf$/i, '')).texto;
+        return termos.every(function (t) { return texto.indexOf(t) >= 0; });
+      });
+      achados.sort(function (x, y) {
+        return relevancia(x, termos) - relevancia(y, termos) || x.path.localeCompare(y.path, 'pt-BR', { numeric: true });
+      });
+      conteudo.appendChild(el('h2', { texto: 'Resultados da busca (' + achados.length + ')' }));
+      if (!achados.length) return conteudo.appendChild(el('p', { 'class': 'vazio', texto: restrito ? 'Nenhum PDF nesta pasta. Desmarque o filtro para buscar em todas.' : 'Nenhum PDF encontrado.' }));
+      var ul = el('ul', { 'class': 'arquivos' });
+      achados.forEach(function (i) { ul.appendChild(linhaArquivo(i, true, null, termos)); });
+      return conteudo.appendChild(ul);
+    }
+
+    if (aba !== 'pastas') {
+      var dosFavoritos = aba === 'favoritos';
+      var registros = dosFavoritos
+        ? favoritos.map(function (id) { return { id: id }; })
+        : recentes;
+      registros = registros.filter(function (r) { return porId[r.id]; });
+      if (dosFavoritos) registros.sort(function (a, b) { return porId[a.id].name.localeCompare(porId[b.id].name, 'pt-BR', { numeric: true }); });
+      conteudo.appendChild(el('h2', { texto: dosFavoritos ? 'Favoritos' : 'Abertos recentemente' }));
+      if (!registros.length) return conteudo.appendChild(el('p', { 'class': 'vazio',
+        texto: dosFavoritos ? 'Clique na estrela de um PDF para guardá-lo aqui.' : 'Os PDFs que você abrir aparecem aqui.' }));
+      var listaAba = el('ul', { 'class': 'arquivos' });
+      registros.forEach(function (r) { listaAba.appendChild(linhaArquivo(porId[r.id], true, r.quando)); });
+      conteudo.appendChild(listaAba);
+      if (!dosFavoritos) conteudo.appendChild(el('button', { type: 'button', 'class': 'limpar', texto: 'Limpar recentes',
+        clique: function () { recentes = []; salvar('recentes', recentes); desenhar(); } }));
+      return;
+    }
+
+    var atual = pastas[pastaAtual] || pastas[''];
+    var trilha = el('p', { 'class': 'trilha' }, el('button', { type: 'button', texto: 'Início', clique: function () { abrir(''); } }));
+    var acumulado = '';
+    (atual.caminho ? atual.caminho.split('/') : []).forEach(function (parte) {
+      acumulado = acumulado ? acumulado + '/' + parte : parte;
+      var destino = acumulado;
+      trilha.appendChild(document.createTextNode(' › '));
+      trilha.appendChild(el('button', { type: 'button', texto: parte, clique: function () { abrir(destino); } }));
+    });
+    conteudo.appendChild(trilha);
+    conteudo.appendChild(el('h2', { texto: atual.nome }));
+
+    if (atual.filhas.length) {
+      var grade = el('div', { 'class': 'pastas' });
+      atual.filhas.sort(function (a, b) { return a.nome.localeCompare(b.nome, 'pt-BR', { numeric: true }); });
+      atual.filhas.forEach(function (p) {
+        grade.appendChild(el('button', { type: 'button', clique: function () { abrir(p.caminho); } },
+          el('b', { texto: p.nome }), el('span', { texto: plural(p.total) })));
+      });
+      conteudo.appendChild(grade);
+    }
+    if (atual.arquivos.length) {
+      var lista = el('ul', { 'class': 'arquivos' });
+      atual.arquivos.forEach(function (i) { lista.appendChild(linhaArquivo(i, false)); });
+      conteudo.appendChild(lista);
+    } else if (!atual.filhas.length) {
+      conteudo.appendChild(el('p', { 'class': 'vazio', texto: 'Nenhum PDF registrado. Rode "python kb.py sync".' }));
+    }
+  }
+
+  var campo = document.getElementById('busca');
+  campo.addEventListener('input', function () { escolhido = 0; desenhar(); });
+  document.getElementById('so-pasta').addEventListener('change', desenhar);
+  campo.addEventListener('keydown', function (e) {
+    var comando = campo.value.trim().charAt(0) === '/';
+    if (comando && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
+      e.preventDefault(); escolhido += e.key === 'ArrowDown' ? 1 : -1; desenhar();
+    } else if (comando && e.key === 'Enter') {
+      e.preventDefault();
+      var opcao = document.querySelector('.comandos button.marcado');
+      if (opcao) opcao.click();
+    } else if (e.key === 'Enter' && palavras(campo.value).length) {
+      var primeiro = document.querySelector('#conteudo .arquivos a');
+      if (primeiro) { e.preventDefault(); primeiro.click(); }
+    } else if (e.key === 'Escape') {
+      e.preventDefault(); campo.value = ''; desenhar();
+    }
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === '/' && document.activeElement !== campo && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      e.preventDefault(); campo.focus(); campo.value = '/'; escolhido = 0; desenhar();
+    }
+  });
+  document.querySelectorAll('[data-aba]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      aba = b.getAttribute('data-aba');
+      document.getElementById('busca').value = '';
+      desenhar();
+    });
+  });
+  // Mantém duas abas do navegador em sincronia.
+  window.addEventListener('storage', function () {
+    favoritos = ler('favoritos'); recentes = ler('recentes'); desenhar();
+  });
+  document.getElementById('resumo').textContent = plural(itens.length) +
+    (dados.generated ? ' · atualizado em ' + new Date(dados.generated).toLocaleString('pt-BR') : '');
+  desenhar();
+})();
+</script>
+</body>
+</html>
